@@ -1,0 +1,83 @@
+{
+  "name": "jarvis-second",
+  "productName": "Jarvis Second",
+  "version": "1.0.0",
+  "description": "Jarvis - your voice-controlled desktop assistant",
+  "main": "dist/main.js",
+  "author": "Manolis",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node build.mjs && electron .",
+    "dev": "node build.mjs --watch",
+    "icon": "node scripts/make-icon.mjs",
+    "typecheck": "tsc --noEmit",
+    "setup:whisper": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/setup-whisper.ps1",
+    "setup:ollama": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/setup-ollama.ps1",
+    "dist": "node scripts/make-icon.mjs && node build.mjs && electron-builder --win nsis portable",
+    "pack": "node scripts/make-icon.mjs && node build.mjs && electron-builder --win dir --x64"
+  },
+  "build": {
+    "appId": "com.manolis.jarvis.second",
+    "productName": "Jarvis Second",
+    "directories": {
+      "buildResources": "build",
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "resources/icon.png",
+        "to": "icon.png"
+      },
+      {
+        "from": "scripts",
+        "to": "scripts",
+        "filter": [
+          "*.ps1",
+          "*.py"
+        ]
+      }
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Jarvis Second"
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.5",
+    "@types/three": "^0.180.0",
+    "electron": "^45.0.0",
+    "electron-builder": "^26.18.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "msedge-tts": "^2.1.0",
+    "three": "^0.180.0"
+  }
+}

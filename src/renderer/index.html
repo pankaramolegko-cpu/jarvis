@@ -1,0 +1,770 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; connect-src blob:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Jarvis</title>
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="dashboard.css" />
+  </head>
+  <body>
+    <div class="app">
+      <div class="hud-bg" aria-hidden="true">
+        <div class="bg-grid"></div>
+        <div class="bg-glow"></div>
+        <div class="bg-scan"></div>
+        <div class="bg-corner tl"></div>
+        <div class="bg-corner tr"></div>
+        <div class="bg-corner bl"></div>
+        <div class="bg-corner br"></div>
+      </div>
+
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark">
+            <span class="brand-ring"></span>
+            <span class="brand-dot"></span>
+          </span>
+          <span class="brand-text">
+            <span class="brand-name">JARVIS</span>
+            <span class="brand-sub">Just A Rather Very Intelligent System</span>
+          </span>
+          <span class="badge" id="mode-badge">AUTO</span>
+        </div>
+
+        <div class="top-clock">
+          <div class="clock-time" id="clock-time">--:--</div>
+          <div class="clock-date" id="clock-date">Initialising…</div>
+        </div>
+
+        <div class="top-weather" id="top-weather">
+          <span class="weather-glyph" id="top-weather-icon">◌</span>
+          <span class="weather-copy">
+            <strong id="top-weather-temp">--°</strong>
+            <small id="top-weather-desc">Weather uplink</small>
+          </span>
+        </div>
+
+        <div class="top-actions">
+          <button class="icon-btn" id="btn-scene" title="Show the Iron Man suit">3D</button>
+          <button class="icon-btn" id="btn-fullscreen" title="Toggle full screen (F11)">⛶</button>
+          <button class="icon-btn" id="btn-compact" title="Orb mode (floating sphere)">◉</button>
+          <button class="icon-btn" id="btn-settings" title="Settings (Ctrl+Alt+J)">⚙</button>
+          <button class="icon-btn" id="btn-min" title="Minimize">–</button>
+          <button class="icon-btn" id="btn-close" title="Close Jarvis…">✕</button>
+        </div>
+      </header>
+
+      <div class="banner hidden" id="voice-banner">
+        <span>Local speech engine not installed.</span>
+        <button class="link-btn" id="banner-install">Install now</button>
+      </div>
+
+      <div class="dashboard">
+        <aside class="rail left-rail">
+          <section class="panel sys-panel">
+            <div class="panel-head">
+              <span>System core</span>
+              <span class="live-tag"><i></i>Live</span>
+            </div>
+            <div class="stat-block">
+              <div class="stat-line"><span>CPU</span><strong id="stat-cpu">--%</strong></div>
+              <div class="bar"><i id="stat-cpu-bar"></i></div>
+              <div class="stat-meta"><span id="stat-cpu-model">Detecting…</span><span id="stat-cpu-cores">--</span></div>
+            </div>
+            <div class="stat-block">
+              <div class="stat-line"><span>Memory</span><strong id="stat-mem">--%</strong></div>
+              <div class="bar"><i id="stat-mem-bar"></i></div>
+              <div class="stat-meta"><span id="stat-mem-detail">-- / -- GB</span><span>RAM</span></div>
+            </div>
+            <div class="stat-block">
+              <div class="stat-line"><span>Storage</span><strong id="stat-disk">--%</strong></div>
+              <div class="bar"><i id="stat-disk-bar"></i></div>
+              <div class="stat-meta"><span id="stat-disk-detail">-- / -- GB</span><span>DISK</span></div>
+            </div>
+            <div class="kv-grid">
+              <div><span>Host</span><strong id="stat-host">—</strong></div>
+              <div><span>Uptime</span><strong id="stat-uptime">—</strong></div>
+              <div><span>Power</span><strong id="stat-power">—</strong></div>
+              <div><span>Idle</span><strong id="stat-idle">—</strong></div>
+            </div>
+          </section>
+
+          <section class="panel weather-panel">
+            <div class="panel-head">
+              <span>Environment</span>
+              <span class="live-tag dim" id="weather-updated">--:--</span>
+            </div>
+            <div class="weather-main">
+              <div class="weather-icon" id="weather-icon">◌</div>
+              <div>
+                <div class="weather-temp"><span id="weather-temp">--</span><sup>°C</sup></div>
+                <div class="weather-desc" id="weather-desc">Waiting for uplink…</div>
+              </div>
+            </div>
+            <div class="weather-loc" id="weather-loc">Locating…</div>
+            <div class="weather-stats">
+              <div><span>Feels</span><strong id="weather-feels">--°</strong></div>
+              <div><span>Wind</span><strong id="weather-wind">-- km/h</strong></div>
+              <div><span>Humidity</span><strong id="weather-humidity">--%</strong></div>
+            </div>
+          </section>
+
+          <section class="panel camera-panel">
+            <div class="panel-head">
+              <span>Optical feed</span>
+              <span class="live-tag dim" id="camera-state">OFFLINE</span>
+            </div>
+            <div class="camera-frame">
+              <video id="camera-feed" autoplay muted playsinline></video>
+              <div class="camera-placeholder" id="camera-placeholder">
+                <span>◉</span>
+                <p>Camera standing by</p>
+                <small>Click to enable the local feed</small>
+              </div>
+              <div class="camera-reticle" aria-hidden="true"></div>
+            </div>
+            <button class="btn ghost small wide" id="btn-camera">Enable camera</button>
+          </section>
+
+          <section class="panel link-panel">
+            <div class="panel-head"><span>Uplink</span><span class="live-tag dim">SECURE</span></div>
+            <div class="kv"><span>Intelligence</span><strong id="link-ai">Auto</strong></div>
+            <div class="kv"><span>Speech</span><strong id="link-stt">Cloud / local</strong></div>
+            <div class="kv"><span>Voice</span><strong id="link-tts">JARVIS neural</strong></div>
+            <div class="kv"><span>Activation</span><strong id="link-activation">Push to talk</strong></div>
+            <div class="kv"><span>Apps allowed</span><strong id="link-apps">0</strong></div>
+          </section>
+        </aside>
+
+        <main class="stage">
+          <div class="stage-head">
+            <span class="stage-label">Neural interface</span>
+            <span class="stage-status" id="stage-mode">STANDBY</span>
+          </div>
+
+          <div class="orb-shell">
+            <div class="orb-halo" aria-hidden="true"></div>
+            <div class="orb-ticks" aria-hidden="true"></div>
+            <div class="orb" id="orb">
+              <div class="orb-glow"></div>
+              <div class="ring ring-1"></div>
+              <div class="ring ring-2"></div>
+              <div class="ring ring-3"></div>
+              <div class="ring ring-4"></div>
+              <div class="core"></div>
+              <div class="core-eye"></div>
+            </div>
+            <div class="orb-deco left" aria-hidden="true"><span></span><span></span><span></span></div>
+            <div class="orb-deco right" aria-hidden="true"><span></span><span></span><span></span></div>
+          </div>
+
+          <div class="hud-state" id="hud-state">Standing by</div>
+          <div class="hud-sub" id="hud-sub">Press Ctrl+J to talk</div>
+          <div class="meter"><div class="meter-fill" id="meter"></div></div>
+          <div class="waveform" id="waveform" aria-hidden="true"></div>
+
+          <div class="quick-actions">
+            <button class="quick-btn primary" id="btn-quick-talk">
+              <span class="quick-icon">◉</span><span>Talk<small>Ctrl + J</small></span>
+            </button>
+            <button class="quick-btn" id="btn-quick-conversation">
+              <span class="quick-icon">⇄</span><span>Conversation<small>Ctrl + Shift + J</small></span>
+            </button>
+            <button class="quick-btn" id="btn-quick-scene">
+              <span class="quick-icon">◇</span><span>Iron Man suit<small>Say “show me the Iron Man suit”</small></span>
+            </button>
+            <button class="quick-btn" id="btn-quick-settings">
+              <span class="quick-icon">⚙</span><span>Settings<small>Ctrl + Alt + J</small></span>
+            </button>
+          </div>
+
+          <div class="activity-panel">
+            <div class="panel-head"><span>Activity</span><span class="live-tag dim" id="activity-count">0 events</span></div>
+            <div class="activity-list" id="activity-list">
+              <div class="activity-empty">Actions and tool calls will appear here.</div>
+            </div>
+          </div>
+        </main>
+
+        <aside class="rail right-rail">
+          <section class="panel conversation-panel">
+            <div class="panel-head conversation-head">
+              <span>Conversation</span>
+              <span class="live-tag dim" id="conversation-count">0 messages</span>
+              <div class="conversation-actions">
+                <button class="micro-btn" id="btn-extract" title="Export this conversation to a Markdown file">Export</button>
+                <button class="micro-btn" id="btn-clear-chat" title="Clear the conversation and memory">Clear</button>
+              </div>
+            </div>
+            <div class="chat" id="chat" aria-live="polite"></div>
+            <footer class="composer">
+              <button class="mic-btn" id="btn-mic" title="Talk (Ctrl+J)">
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                  <path
+                    d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V22h2v-3.08A7 7 0 0 0 19 12h-2Z"
+                    fill="currentColor"
+                  />
+                </svg>
+              </button>
+              <input id="input" type="text" placeholder="Ask Jarvis anything…" autocomplete="off" spellcheck="false" autofocus />
+              <button class="send-btn" id="btn-send" title="Send">
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+                  <path d="M3 20.5 21 12 3 3.5 3 10l12 2-12 2z" fill="currentColor" />
+                </svg>
+              </button>
+            </footer>
+          </section>
+        </aside>
+      </div>
+
+      <footer class="statusbar">
+        <span class="status-item"><i class="status-dot"></i><span id="status-mode">JARVIS online</span></span>
+        <span class="status-sep"></span>
+        <span class="status-item" id="status-hotkey">Ctrl+J to talk</span>
+        <span class="status-sep"></span>
+        <span class="status-item" id="status-weather">Weather uplink pending</span>
+        <span class="status-spacer"></span>
+        <span class="status-item dim" id="status-time">—</span>
+        <span class="status-item dim" id="status-host">—</span>
+      </footer>
+
+      <!-- ------------------------------------------------------------------ -->
+      <!-- 3D holographic scene viewer                                         -->
+      <!-- ------------------------------------------------------------------ -->
+      <div class="scene-view hidden" id="scene-view" aria-hidden="true">
+        <div class="scene-canvas" id="scene-canvas"></div>
+        <div class="scene-vignette" aria-hidden="true"></div>
+        <div class="scene-reticle" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+
+        <header class="scene-top">
+          <div class="scene-heading">
+            <span class="scene-kicker">Holographic projection</span>
+            <strong id="scene-title">Untitled scene</strong>
+            <small id="scene-sub">Live holographic projection</small>
+          </div>
+          <div class="scene-actions">
+            <input id="scene-name" type="text" maxlength="60" placeholder="Scene name" />
+            <select id="scene-load" title="Load a saved scene"></select>
+            <button class="btn ghost small" id="scene-save">Save</button>
+            <button class="icon-btn scene-close" id="scene-close" title="Close scene (Esc)">✕</button>
+          </div>
+        </header>
+
+        <aside class="scene-left">
+          <div class="scene-panel-title">Objects <span id="scene-object-count">0 OBJECTS</span></div>
+          <div class="scene-objects" id="scene-objects"></div>
+          <div class="scene-object-actions">
+            <button class="micro-btn" id="scene-add-cube">+ Cube</button>
+            <button class="micro-btn" id="scene-add-sphere">+ Sphere</button>
+            <button class="micro-btn danger" id="scene-remove-selected">Remove</button>
+            <button class="micro-btn" id="scene-import" title="Import a GLB or glTF model">Import 3D</button>
+          </div>
+        </aside>
+
+        <div class="scene-focus" id="scene-focus" role="group" aria-label="Isolate a section">
+          <span class="scene-focus-label">Isolate</span>
+          <button class="micro-btn" type="button" data-focus="full">Full suit</button>
+          <button class="micro-btn" type="button" data-focus="head">Helmet</button>
+          <button class="micro-btn" type="button" data-focus="torso">Torso</button>
+          <button class="micro-btn" type="button" data-focus="arms">Arms</button>
+          <button class="micro-btn" type="button" data-focus="hands">Hands</button>
+          <button class="micro-btn" type="button" data-focus="legs">Legs</button>
+          <button class="micro-btn" type="button" data-focus="feet">Boots</button>
+        </div>
+
+        <div class="scene-toolbar">
+          <button class="micro-btn" id="scene-spin">Orbit</button>
+          <button class="micro-btn" id="scene-wire">Wireframe</button>
+          <button class="micro-btn" id="scene-reset">Reset view</button>
+          <span class="scene-hint">Drag to orbit · Scroll to zoom · Click an object to select</span>
+        </div>
+      </div>
+
+      <!-- ------------------------------------------------------------------ -->
+      <!-- settings                                                           -->
+      <!-- ------------------------------------------------------------------ -->
+      <div class="settings hidden" id="settings" role="dialog" aria-label="Settings">
+        <div class="settings-head">
+          <div>
+            <h2>Settings</h2>
+            <p class="settings-sub">Configure Jarvis, voice, permissions and hotkeys.</p>
+          </div>
+          <button class="icon-btn" id="btn-close-settings" title="Close">✕</button>
+        </div>
+
+        <nav class="tabs" id="tabs">
+          <button data-tab="general" class="active">General</button>
+          <button data-tab="voice">Voice</button>
+          <button data-tab="ai">AI</button>
+          <button data-tab="permissions">Permissions</button>
+          <button data-tab="hotkeys">Hotkeys</button>
+          <button data-tab="about">About</button>
+        </nav>
+
+        <div class="settings-body">
+          <!-- GENERAL -->
+          <section class="tab-panel active" data-panel="general">
+            <label class="row">
+              <span class="row-text">
+                <span class="row-title">Launch at startup</span>
+                <span class="row-sub">Start hidden in the tray when Windows boots</span>
+              </span>
+              <input type="checkbox" class="switch" id="opt-autostart" />
+            </label>
+            <label class="row">
+              <span class="row-text">
+                <span class="row-title">Full-screen dashboard</span>
+                <span class="row-sub">Use the whole display. Press F11 any time to toggle.</span>
+              </span>
+              <input type="checkbox" class="switch" id="opt-fullscreen" />
+            </label>
+            <label class="row">
+              <span class="row-text">
+                <span class="row-title">Always on top</span>
+                <span class="row-sub">Keep Jarvis above other windows</span>
+              </span>
+              <input type="checkbox" class="switch" id="opt-ontop" />
+            </label>
+            <label class="row">
+              <span class="row-text">
+                <span class="row-title">Hide when clicking elsewhere</span>
+                <span class="row-sub">Jump back in with the talk hotkey</span>
+              </span>
+              <input type="checkbox" class="switch" id="opt-hideblur" />
+            </label>
+
+            <div class="field">
+              <div class="label">When I click ✕</div>
+              <select id="close-action">
+                <option value="ask">Ask me each time</option>
+                <option value="orb">Minimize to the bottom-right corner</option>
+                <option value="close">Close completely (Ctrl+J reopens)</option>
+              </select>
+              <p class="hint">
+                “Close completely” takes both windows off the screen. The talk hotkey and the tray icon bring Jarvis
+                back.
+              </p>
+            </div>
+
+            <div class="card">
+              <div class="card-head">On-screen mode</div>
+              <label class="row slim">
+                <span class="row-text">
+                  <span class="row-title">Floating orb</span>
+                  <span class="row-sub">Collapse to a small sphere instead of the dashboard</span>
+                </span>
+                <input type="checkbox" class="switch" id="opt-compact" />
+              </label>
+              <label class="row slim">
+                <span class="row-text">
+                  <span class="row-title">Collapse when I start talking</span>
+                  <span class="row-sub">Gets out of the way the moment you speak</span>
+                </span>
+                <input type="checkbox" class="switch" id="opt-compact-auto" />
+              </label>
+              <div class="field">
+                <div class="label">Orb position</div>
+                <select id="compact-anchor">
+                  <option value="bottom-right">Bottom right</option>
+                  <option value="bottom-left">Bottom left</option>
+                  <option value="top-right">Top right</option>
+                  <option value="top-left">Top left</option>
+                </select>
+              </div>
+              <div class="field">
+                <div class="label">Orb size</div>
+                <select id="compact-size">
+                  <option value="small">Small</option>
+                  <option value="medium">Medium</option>
+                  <option value="large">Large</option>
+                </select>
+              </div>
+              <p class="hint">
+                Click the orb to talk, double-click to open the full window, right-click for the menu. You can drag it
+                anywhere on screen.
+              </p>
+            </div>
+
+            <div class="card">
+              <div class="card-head">Assistant</div>
+              <div class="kv"><span>Mode</span><strong id="general-mode">Auto</strong></div>
+              <div class="kv"><span>Activation</span><strong id="general-activation">Push to talk</strong></div>
+              <div class="kv"><span>Voice lock</span><strong id="general-speaker">Off</strong></div>
+              <div class="kv"><span>Apps allowed</span><strong id="general-apps">0</strong></div>
+            </div>
+
+            <div class="card danger">
+              <div class="card-head">Privacy</div>
+              <p class="hint">Conversation history and remembered facts live only on this PC. Clearing removes them immediately.</p>
+              <button class="btn ghost" id="btn-clear-memory">Clear conversation &amp; memory</button>
+            </div>
+          </section>
+
+          <!-- VOICE -->
+          <section class="tab-panel" data-panel="voice">
+            <div class="field">
+              <div class="label">Activation</div>
+              <div class="seg">
+                <label class="seg-item">
+                  <input type="radio" name="activation" id="act-ptt" value="ptt" />
+                  <span>Push to talk</span>
+                </label>
+                <label class="seg-item">
+                  <input type="radio" name="activation" id="act-auto" value="auto" />
+                  <span>Always listening</span>
+                </label>
+              </div>
+              <p class="hint" id="activation-hint">Press the hotkey once, speak, and Jarvis stops when you go quiet.</p>
+            </div>
+
+            <div class="field">
+              <div class="label">Wake word <span class="tag">optional</span></div>
+              <input type="text" id="wake-word" placeholder="e.g. Jarvis (leave empty for none)" />
+              <p class="hint">If set, only phrases containing this word are acted on.</p>
+            </div>
+
+            <div class="field">
+              <div class="label">Transcription</div>
+              <select id="stt-provider">
+                <option value="auto">Auto — cloud when available, local fallback</option>
+                <option value="cloud">Cloud — Groq Whisper, best for accents</option>
+                <option value="local">Local — Whisper on this PC, private</option>
+              </select>
+              <p class="hint">
+                Cloud transcription is considerably better with non-native English and sends the recording to your
+                configured AI provider. Local keeps audio on this PC.
+              </p>
+            </div>
+
+            <div class="field">
+              <div class="label">End of speech silence <span class="value" id="silence-val">1.4 s</span></div>
+              <input type="range" id="silence" min="500" max="3000" step="100" />
+            </div>
+
+            <div class="field">
+              <div class="label">End conversation after silence <span class="value" id="conv-idle-val">30 s</span></div>
+              <input type="range" id="conv-idle" min="5" max="120" step="5" />
+              <p class="hint">
+                In conversation mode (Ctrl+Shift+J) Jarvis stops listening and switches off after this long without
+                hearing you.
+              </p>
+            </div>
+
+            <div class="card">
+              <div class="card-head">Speech output</div>
+              <label class="row slim">
+                <span class="row-text"><span class="row-title">Speak replies</span></span>
+                <input type="checkbox" class="switch" id="opt-tts" />
+              </label>
+              <div class="field">
+                <div class="label">Voice engine</div>
+                <select id="tts-provider">
+                  <option value="pocket">JARVIS cloned voice — your clip, offline</option>
+                  <option value="edge">Microsoft Edge neural — natural, online</option>
+                  <option value="system">Windows system voices — offline</option>
+                </select>
+                <p class="hint" id="tts-provider-hint">
+                  JARVIS’s own voice is cloned from your reference clip and runs entirely on this PC.
+                </p>
+              </div>
+              <div class="field">
+                <div class="label">Voice</div>
+                <div class="inline">
+                  <select id="tts-voice"></select>
+                  <button class="btn ghost small" id="btn-tts-test">Test</button>
+                </div>
+                <p class="hint" id="tts-voice-hint"></p>
+                <div class="btn-row">
+                  <button class="btn ghost small" id="btn-tts-add-voices">Add Windows voices…</button>
+                  <button class="btn ghost small" id="btn-tts-refresh">Refresh voices</button>
+                </div>
+              </div>
+              <div class="field">
+                <div class="label">Speed <span class="value" id="tts-rate-val">1.00×</span></div>
+                <input type="range" id="tts-rate" min="0.7" max="1.4" step="0.02" />
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">Voice lock <span class="tag">speaker recognition</span></div>
+              <label class="row slim">
+                <span class="row-text">
+                  <span class="row-title">Only respond to my voice</span>
+                  <span class="row-sub">Others are ignored before anything is sent to the AI</span>
+                </span>
+                <input type="checkbox" class="switch" id="opt-speaker" />
+              </label>
+              <div class="status-line" id="speaker-status">No voice profile yet</div>
+              <div class="btn-row">
+                <button class="btn" id="btn-enroll">Enroll my voice</button>
+                <button class="btn ghost" id="btn-voice-test" disabled>Test my voice</button>
+                <button class="btn ghost" id="btn-voice-clear" disabled>Remove</button>
+              </div>
+              <div class="progress hidden" id="enroll-progress">
+                <div class="progress-bar"><div class="progress-fill" id="enroll-bar"></div></div>
+                <div class="progress-text" id="enroll-text"></div>
+              </div>
+              <div class="field">
+                <div class="label">Strictness <span class="value" id="threshold-val">78%</span></div>
+                <input type="range" id="speaker-threshold" min="0.6" max="0.95" step="0.01" />
+                <p class="hint">
+                  Higher is stricter. If your own voice is rejected, lower it slightly. This is convenience-grade voice
+                  matching, not a bank vault — enroll in the room you normally use, with the same microphone.
+                </p>
+              </div>
+              <div class="status-line" id="speaker-test-result"></div>
+            </div>
+          </section>
+
+          <!-- AI -->
+          <section class="tab-panel" data-panel="ai">
+            <div class="field">
+              <div class="label">Mode</div>
+              <div class="seg">
+                <label class="seg-item"><input type="radio" name="aimode" id="mode-auto" value="auto" /><span>Auto</span></label>
+                <label class="seg-item"><input type="radio" name="aimode" id="mode-online" value="online" /><span>Cloud</span></label>
+                <label class="seg-item"><input type="radio" name="aimode" id="mode-offline" value="offline" /><span>Offline</span></label>
+              </div>
+              <p class="hint">Auto uses the cloud when a key is set and falls back to Ollama if the cloud fails.</p>
+            </div>
+
+            <div class="card">
+              <div class="card-head">Cloud · Groq</div>
+              <div class="field">
+                <div class="label">API key</div>
+                <div class="inline">
+                  <input type="password" id="api-key" placeholder="gsk_…" autocomplete="off" />
+                  <button class="btn small" id="btn-save-key">Save</button>
+                </div>
+                <p class="hint" id="key-hint">Stored encrypted with Windows DPAPI on this PC. Get a key at console.groq.com.</p>
+              </div>
+              <div class="field">
+                <div class="label">Model</div>
+                <div class="inline">
+                  <input type="text" id="online-model" placeholder="openai/gpt-oss-120b" />
+                  <button class="btn small" id="btn-load-models">Load models</button>
+                </div>
+                <select id="online-model-pick" class="hidden"></select>
+                <p class="hint" id="model-hint">
+                  Groq retires models from time to time. Press <strong>Load models</strong> to see what your key can use
+                  right now.
+                </p>
+              </div>
+              <div class="field">
+                <div class="label">Base URL</div>
+                <input type="text" id="online-base" />
+              </div>
+              <div class="btn-row">
+                <button class="btn ghost" id="btn-test-online">Test cloud</button>
+                <span class="status-line" id="online-result"></span>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">Local · Ollama</div>
+              <div class="field">
+                <div class="label">Model</div>
+                <input type="text" id="offline-model" placeholder="qwen2.5:3b" />
+              </div>
+              <div class="field">
+                <div class="label">Base URL</div>
+                <input type="text" id="offline-base" />
+              </div>
+              <div class="btn-row">
+                <button class="btn ghost" id="btn-test-offline">Test local</button>
+                <button class="btn ghost" id="btn-install-ollama">Install Ollama + model</button>
+              </div>
+              <div class="status-line" id="offline-result"></div>
+              <p class="hint">Install downloads Ollama and a ~2 GB model. Everything stays offline afterwards.</p>
+            </div>
+
+            <div class="field">
+              <div class="label">Creativity <span class="value" id="temp-val">0.30</span></div>
+              <input type="range" id="temperature" min="0" max="1" step="0.05" />
+            </div>
+
+            <div class="card">
+              <div class="card-head">System</div>
+              <div class="kv"><span>Speech engine</span><strong id="ai-whisper">checking…</strong></div>
+              <div class="kv"><span>Ollama</span><strong id="ai-ollama">checking…</strong></div>
+            </div>
+          </section>
+
+          <!-- PERMISSIONS -->
+          <section class="tab-panel" data-panel="permissions">
+            <p class="hint">
+              Jarvis can only touch what you allow here. Apps you don't tick cannot be opened, even if you ask by name.
+            </p>
+
+            <div class="card">
+              <div class="card-head">System actions</div>
+              <label class="row slim">
+                <span class="row-text"><span class="row-title">Windows Settings pages</span></span>
+                <input type="checkbox" class="switch" id="perm-settings" />
+              </label>
+              <label class="row slim">
+                <span class="row-text"><span class="row-title">Volume &amp; mute</span></span>
+                <input type="checkbox" class="switch" id="perm-volume" />
+              </label>
+              <label class="row slim">
+                <span class="row-text"><span class="row-title">Websites &amp; web search</span></span>
+                <input type="checkbox" class="switch" id="perm-web" />
+              </label>
+              <label class="row slim">
+                <span class="row-text"><span class="row-title">Lock the PC</span></span>
+                <input type="checkbox" class="switch" id="perm-power" />
+              </label>
+              <label class="row slim">
+                <span class="row-text"><span class="row-title">Notes &amp; memory</span></span>
+                <input type="checkbox" class="switch" id="perm-notes" />
+              </label>
+            </div>
+
+            <div class="card">
+              <div class="card-head">Applications <span class="tag" id="app-count">0 allowed</span></div>
+              <div class="inline">
+                <input type="search" id="app-search" placeholder="Search installed apps…" />
+                <button class="btn ghost small" id="btn-refresh-apps" title="Rescan">Refresh</button>
+              </div>
+              <div class="btn-row">
+                <button class="btn ghost small" id="btn-allow-all">Allow all shown</button>
+                <button class="btn ghost small" id="btn-block-all">Clear all</button>
+              </div>
+              <div class="app-list" id="app-list"></div>
+            </div>
+          </section>
+
+          <!-- HOTKEYS -->
+          <section class="tab-panel" data-panel="hotkeys">
+            <div class="field">
+              <div class="label">Talk</div>
+              <div class="inline">
+                <input type="text" id="hotkey-talk" readonly />
+                <button class="btn small" id="btn-hotkey-talk">Change</button>
+              </div>
+            </div>
+            <div class="field">
+              <div class="label">Open settings</div>
+              <div class="inline">
+                <input type="text" id="hotkey-settings" readonly />
+                <button class="btn small" id="btn-hotkey-settings">Change</button>
+              </div>
+            </div>
+            <div class="field">
+              <div class="label">Conversation mode</div>
+              <div class="inline">
+                <input type="text" id="hotkey-conversation" readonly />
+                <button class="btn small" id="btn-hotkey-conversation">Change</button>
+              </div>
+              <p class="hint">
+                Press once to talk hands-free: Jarvis listens, answers, then listens again. Press it again — or stay
+                quiet — to end it.
+              </p>
+            </div>
+            <p class="hint">Hotkeys work globally, even when Jarvis is hidden. Use Ctrl, Alt, Shift or Win plus a key.</p>
+            <div class="status-line warn" id="hotkey-warning"></div>
+            <button class="btn ghost" id="btn-reset-hotkeys">Reset to Ctrl+J / Ctrl+Alt+J / Ctrl+Shift+J</button>
+          </section>
+
+          <!-- ABOUT -->
+          <section class="tab-panel" data-panel="about">
+            <div class="card">
+              <div class="card-head">Jarvis</div>
+              <div class="kv"><span>Version</span><strong id="about-version">—</strong></div>
+              <div class="kv"><span>Speech engine</span><strong id="about-whisper">—</strong></div>
+              <div class="kv"><span>High-accuracy model</span><strong id="stt-model-status">checking…</strong></div>
+              <div class="btn-row">
+                <button class="btn ghost small" id="btn-install-whisper">Install speech engine</button>
+                <button class="btn ghost small" id="btn-install-model">Download accurate model</button>
+              </div>
+              <div class="progress hidden" id="model-progress">
+                <div class="progress-bar"><div class="progress-fill" id="model-bar"></div></div>
+                <div class="progress-text" id="model-progress-text"></div>
+              </div>
+              <p class="hint">
+                The standard install uses a compact English model. The high-accuracy model is ~466 MB and much better
+                with accents and non-native English.
+              </p>
+            </div>
+
+            <div class="card">
+              <div class="card-head">Files</div>
+              <div class="btn-row">
+                <button class="btn ghost small" id="btn-open-data">Open data folder</button>
+                <button class="btn ghost small" id="btn-open-logs">Open logs</button>
+                <button class="btn ghost small" id="btn-open-notes">Open notes</button>
+              </div>
+              <p class="hint">Settings, voice profile, notes and logs never leave this machine.</p>
+            </div>
+
+            <pre class="setup-log hidden" id="setup-log"></pre>
+
+            <div class="card danger">
+              <div class="card-head">Session</div>
+              <div class="btn-row">
+                <button class="btn ghost" id="btn-quit">Quit Jarvis</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- ------------------------------------------------------------------ -->
+      <!-- close prompt                                                       -->
+      <!-- ------------------------------------------------------------------ -->
+      <div
+        class="close-modal hidden"
+        id="close-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="close-title"
+        aria-describedby="close-desc"
+      >
+        <div class="close-card">
+          <span class="close-corner tl" aria-hidden="true"></span>
+          <span class="close-corner tr" aria-hidden="true"></span>
+          <span class="close-corner bl" aria-hidden="true"></span>
+          <span class="close-corner br" aria-hidden="true"></span>
+          <div class="close-head">
+            <span class="close-kicker">Shutdown sequence</span>
+            <h2 id="close-title">Close JARVIS?</h2>
+            <p id="close-desc">Choose what happens to the HUD.</p>
+          </div>
+          <div class="close-actions">
+            <button class="close-choice" id="close-orb">
+              <span class="choice-index">01</span>
+              <span class="choice-copy">
+                <strong>Keep the orb</strong>
+                <small>Minimize to the bottom-right corner and stay one click away.</small>
+              </span>
+            </button>
+            <button class="close-choice danger" id="close-quit">
+              <span class="choice-index">02</span>
+              <span class="choice-copy">
+                <strong>Close completely</strong>
+                <small>Hide both windows. Ctrl+J or the tray icon brings me back.</small>
+              </span>
+            </button>
+          </div>
+          <div class="close-foot">
+            <label class="close-remember">
+              <input type="checkbox" id="close-remember" />
+              <span>Remember my choice</span>
+            </label>
+            <button class="btn ghost small" id="close-cancel">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="toast" id="toast"></div>
+    </div>
+    <script src="app.js"></script>
+  </body>
+</html>

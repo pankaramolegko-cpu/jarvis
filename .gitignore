@@ -1,0 +1,19 @@
+# Dependencies and build output
+node_modules/
+dist/
+release/
+
+# Logs and local files
+*.log
+*.local
+.env
+.env.*
+
+# OS junk
+Thumbs.db
+.DS_Store
+
+# Personal runtime data (never commit)
+settings.json
+memory.json
+notes.md
