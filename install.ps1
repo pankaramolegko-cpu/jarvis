@@ -18,6 +18,9 @@
     Also download the optional sample 3D models (Iron Man suit and BMW M4)
     and extract them into %APPDATA%\Jarvis-Second\models.
 
+.PARAMETER ModelsOnly
+    Download and install only the sample 3D models, without touching the app.
+
 .PARAMETER InstallDir
     Where a source build is installed. Defaults to %LOCALAPPDATA%\Programs\Jarvis Second.
 
@@ -32,6 +35,7 @@ param(
     [switch]$Portable,
     [switch]$Build,
     [switch]$Models,
+    [switch]$ModelsOnly,
     [string]$InstallDir = (Join-Path $env:LOCALAPPDATA 'Programs\Jarvis Second'),
     [string]$Repo = 'pankaramolegko-cpu/jarvis'
 )
@@ -239,22 +243,26 @@ function Install-Models {
     Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue
     Remove-Item $zip -Force -ErrorAction SilentlyContinue
 
-    Write-Host "Models installed. Try: \"show me the Iron Man suit\"." -ForegroundColor Green
+    Write-Host "Models installed. Try: 'show me the Iron Man suit'." -ForegroundColor Green
 }
 
 try {
-    if (-not $Build) {
-        $done = Install-FromRelease
-        if (-not $done) {
-            Write-Note "Falling back to a source build."
-            $Build = $true
-        }
-    }
-    if ($Build) {
-        Install-FromSource | Out-Null
-    }
-    if ($Models) {
+    if ($ModelsOnly) {
         Install-Models
+    } else {
+        if (-not $Build) {
+            $done = Install-FromRelease
+            if (-not $done) {
+                Write-Note "Falling back to a source build."
+                $Build = $true
+            }
+        }
+        if ($Build) {
+            Install-FromSource | Out-Null
+        }
+        if ($Models) {
+            Install-Models
+        }
     }
 } catch {
     Write-Host ""
@@ -264,4 +272,8 @@ try {
 }
 
 Write-Host ""
-Write-Host "Done. Launch Jarvis Second from the desktop shortcut or the Start menu." -ForegroundColor Green
+if ($ModelsOnly) {
+    Write-Host "Done. The sample models are ready." -ForegroundColor Green
+} else {
+    Write-Host "Done. Launch Jarvis Second from the desktop shortcut or the Start menu." -ForegroundColor Green
+}
