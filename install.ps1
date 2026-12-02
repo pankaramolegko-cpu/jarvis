@@ -87,8 +87,7 @@ function Install-FromRelease {
 
     Write-Step "Running $($asset.name)"
     Write-Note "This build is unsigned, so Windows SmartScreen may ask you to confirm."
-    $proc = Start-Process -FilePath $target -PassThru
-    $proc.WaitForExit()
+    $proc = Start-Process -FilePath $target -Wait -PassThru
 
     if ($proc.ExitCode -ne 0) {
         throw "The installer exited with code $($proc.ExitCode)."
