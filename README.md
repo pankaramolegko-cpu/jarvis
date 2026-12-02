@@ -74,6 +74,7 @@ Useful switches:
 ```powershell
 .\install.ps1 -Portable        # install the portable build instead of the setup EXE
 .\install.ps1 -Build           # skip the download and build from source
+.\install.ps1 -Models          # also download the optional sample 3D models
 .\install.ps1 -InstallDir "D:\Apps\Jarvis Second"
 ```
 
@@ -170,9 +171,26 @@ Folder-based downloads (model + `textures/`, e.g. a Sketchfab zip or Substance P
 too: extract the whole download into `%APPDATA%\Jarvis-Second\models\<name>\` and the folder appears
 as one model.
 
-> **No 3D models are bundled with this repository.** Models you import stay on your machine. If you
-> publish screenshots or recordings that include a third-party model, check that model's licence
+> **3D models are not part of the source repository.** Models you import stay on your machine. If
+> you publish screenshots or recordings that include a third-party model, check that model's licence
 > first — many marketplace assets are licensed for personal use only.
+
+#### Optional sample models
+
+The [**3D Models Pack**](../../releases/tag/models-v1.0.0) contains the Iron Man suit and BMW M4
+used in the demos (about 380 MB zipped). Install it with:
+
+```powershell
+.\install.ps1 -Models
+```
+
+or download `jarvis-models-pack-v1.zip` from that release and extract `iron-man\` and `BMW-M4\`
+into `%APPDATA%\Jarvis-Second\models\`. Then say **"show me the Iron Man suit"** or
+**"display the BMW car"**.
+
+These assets are third-party material provided for personal use with this project. They may be
+subject to the original authors' licences and to trademark rights (Marvel / BMW); do not
+redistribute them commercially.
 
 #### Suit sections and repainting
 
