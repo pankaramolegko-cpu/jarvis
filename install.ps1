@@ -85,6 +85,27 @@ function Install-FromRelease {
         throw "The download did not complete. Check your connection and try again."
     }
 
+    if ($asset.name -like '*portable*') {
+        Write-Step "Installing the portable build to $InstallDir"
+        if (Test-Path $InstallDir) {
+            Remove-Item $InstallDir -Recurse -Force
+        }
+        New-Item -ItemType Directory -Force -Path $InstallDir | Out-Null
+        $exe = Join-Path $InstallDir 'Jarvis Second.exe'
+        Copy-Item $target $exe -Force
+        Remove-Item $target -Force -ErrorAction SilentlyContinue
+
+        $desktop = [Environment]::GetFolderPath('Desktop')
+        $startMenu = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs'
+        New-Shortcut -Path (Join-Path $desktop 'Jarvis Second.lnk') -Target $exe -WorkDir $InstallDir -Icon $exe
+        New-Shortcut -Path (Join-Path $startMenu 'Jarvis Second.lnk') -Target $exe -WorkDir $InstallDir -Icon $exe
+
+        Write-Host ""
+        Write-Host "Jarvis Second is installed to:" -ForegroundColor Green
+        Write-Host "  $InstallDir" -ForegroundColor Green
+        return $true
+    }
+
     Write-Step "Running $($asset.name)"
     Write-Note "This build is unsigned, so Windows SmartScreen may ask you to confirm."
     $proc = Start-Process -FilePath $target -Wait -PassThru
