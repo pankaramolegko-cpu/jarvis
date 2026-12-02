@@ -14,6 +14,10 @@
 .PARAMETER Build
     Skip the download and build from source.
 
+.PARAMETER Models
+    Also download the optional sample 3D models (Iron Man suit and BMW M4)
+    and extract them into %APPDATA%\Jarvis-Second\models.
+
 .PARAMETER InstallDir
     Where a source build is installed. Defaults to %LOCALAPPDATA%\Programs\Jarvis Second.
 
@@ -27,6 +31,7 @@
 param(
     [switch]$Portable,
     [switch]$Build,
+    [switch]$Models,
     [string]$InstallDir = (Join-Path $env:LOCALAPPDATA 'Programs\Jarvis Second'),
     [string]$Repo = 'pankaramolegko-cpu/jarvis'
 )
@@ -199,6 +204,44 @@ function Install-FromSource {
     return $true
 }
 
+function Install-Models {
+    Write-Step "Downloading the optional 3D models pack"
+
+    $headers = @{ 'User-Agent' = 'jarvis-install-script' }
+    $release = Invoke-RestMethod -Uri "https://api.github.com/repos/$Repo/releases/tags/models-v1.0.0" -Headers $headers
+    $asset = $release.assets | Where-Object { $_.name -like '*.zip' } | Select-Object -First 1
+    if (-not $asset) {
+        throw "The models pack was not found in the models-v1.0.0 release."
+    }
+
+    $zip = Join-Path $env:TEMP $asset.name
+    Write-Note "$($asset.name) ($([math]::Round($asset.size / 1MB, 1)) MB)"
+    Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $zip -UseBasicParsing
+    if (-not (Test-Path $zip) -or (Get-Item $zip).Length -lt 100MB) {
+        Remove-Item $zip -Force -ErrorAction SilentlyContinue
+        throw "The models pack download did not complete."
+    }
+
+    $modelsDir = Join-Path $env:APPDATA 'Jarvis-Second\models'
+    New-Item -ItemType Directory -Force -Path $modelsDir | Out-Null
+
+    Write-Step "Extracting models to $modelsDir"
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $tmp = Join-Path $env:TEMP ('jarvis-models-' + [guid]::NewGuid().ToString('N'))
+    [System.IO.Compression.ZipFile]::ExtractToDirectory($zip, $tmp)
+    foreach ($folder in @('iron-man', 'BMW-M4')) {
+        $from = Join-Path $tmp $folder
+        if (-not (Test-Path $from)) { continue }
+        $to = Join-Path $modelsDir $folder
+        if (Test-Path $to) { Remove-Item $to -Recurse -Force }
+        Move-Item -Path $from -Destination $to
+    }
+    Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue
+    Remove-Item $zip -Force -ErrorAction SilentlyContinue
+
+    Write-Host "Models installed. Try: \"show me the Iron Man suit\"." -ForegroundColor Green
+}
+
 try {
     if (-not $Build) {
         $done = Install-FromRelease
@@ -209,6 +252,9 @@ try {
     }
     if ($Build) {
         Install-FromSource | Out-Null
+    }
+    if ($Models) {
+        Install-Models
     }
 } catch {
     Write-Host ""
