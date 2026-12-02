@@ -75,6 +75,7 @@ Useful switches:
 .\install.ps1 -Portable        # install the portable build instead of the setup EXE
 .\install.ps1 -Build           # skip the download and build from source
 .\install.ps1 -Models          # also download the optional sample 3D models
+.\install.ps1 -ModelsOnly      # download only the models pack
 .\install.ps1 -InstallDir "D:\Apps\Jarvis Second"
 ```
 
