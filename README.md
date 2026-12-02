@@ -179,7 +179,7 @@ as one model.
 #### Optional sample models
 
 The [**3D Models Pack**](../../releases/tag/models-v1.0.0) contains the Iron Man suit and BMW M4
-used in the demos (about 380 MB zipped). Install it with:
+used in the demos (about 190 MB zipped, ~198 MB unpacked). Install it with:
 
 ```powershell
 .\install.ps1 -Models
